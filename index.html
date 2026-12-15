@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Science Fair Experiment Log</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#0f1220;--card:#181c2e;--line:#2b3150;--text:#eef0fb;--muted:#99a0c2;--accent:#6ee7b7;--field:#10142a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:1.5rem;margin:8px 0 2px}
+h2{font-size:1.1rem;margin:0 0 12px}
+.sub{color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;scroll-margin-top:10px}
+[hidden]{display:none!important}
+label{display:block;color:var(--muted);font-size:.85rem;margin:10px 0 4px}
+input,textarea{width:100%;background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit}
+textarea{min-height:74px;resize:vertical;overflow:hidden}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:#232945;color:var(--text);border-radius:10px;padding:11px 14px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#06261a;width:100%;margin-top:12px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tag{display:flex;align-items:center;gap:6px;background:#232945;border-radius:99px;padding:4px 6px 4px 12px;font-size:.9rem;overflow-wrap:anywhere}
+.x{background:none;border:0;color:var(--muted);padding:2px 8px;font-size:1.1rem;line-height:1}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th,td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th{color:var(--muted);font-size:.8rem;font-weight:600}
+td:last-child{text-align:right;width:36px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.actions{display:flex;gap:10px;margin-top:12px}
+.actions button{flex:1}
+.empty{color:var(--muted);margin:14px 0 0}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--text);font:12px system-ui,"Segoe UI",sans-serif}
+.summary{list-style:none;padding:0;margin:12px 0 0}
+.summary li{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.summary small{display:block;color:var(--muted)}
+.winner{margin:12px 0 0;font-weight:600;color:var(--accent);overflow-wrap:anywhere}
+.tip{margin:10px 0 0;background:#3a2f12;color:#ffd978;border-radius:10px;padding:10px 12px}
+.printonly{display:none}
+@media print{
+  :root{--bg:#fff;--card:#fff;--line:#bbb;--text:#000;--muted:#444;--field:#fff}
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  button,#trialForm,#ctrlIn,.actions,.empty{display:none!important}
+  td:last-child,th:last-child{display:none}
+  .card{break-inside:avoid;border-radius:0;border-width:0 0 1px}
+  .tag{background:#eee}
+  .tip{background:#fff3cd;color:#000}
+  .winner{color:#000}
+  input::placeholder,textarea::placeholder{color:transparent}
+  textarea{display:none}
+  .printonly{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;min-height:1.4em}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>🔬 Science Fair Experiment Log</h1>
+  <p class="sub">Plan it, test it, chart it. Saved in this browser.</p>
+
+  <section class="card">
+    <h2>1. The plan</h2>
+    <label for="title">Title (your question)</label>
+    <input id="title" autocomplete="off" placeholder="Which … is best?">
+    <label for="hyp">Hypothesis</label>
+    <textarea id="hyp" placeholder="I think … because …"></textarea>
+    <p class="printonly" data-for="hyp"></p>
+    <div class="row">
+      <div><label for="measure">What I measure</label><input id="measure" autocomplete="off" placeholder="Water absorbed"></div>
+      <div><label for="unit">Unit</label><input id="unit" autocomplete="off" placeholder="ml"></div>
+    </div>
+    <label for="ctrlIn">What I keep the same (press Enter to add)</label>
+    <input id="ctrlIn" autocomplete="off" enterkeyhint="done" placeholder="Sheet size">
+    <div class="tags" id="tags"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. Log trials</h2>
+    <form id="trialForm">
+      <div class="row">
+        <div><label for="group">Group</label><input id="group" list="groups" autocomplete="off" required placeholder="Brand A"></div>
+        <div><label for="val">Result (number)</label><input id="val" type="number" step="any" inputmode="decimal" required placeholder="0"></div>
+      </div>
+      <datalist id="groups"></datalist>
+      <button type="submit" class="primary">Add trial</button>
+    </form>
+    <p class="empty" id="empty">No trials yet. Add one, or load the example.</p>
+    <table id="table">
+      <thead><tr><th>#</th><th>Group</th><th>Result</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="actions">
+      <button type="button" id="example">Load an example</button>
+      <button type="button" id="clear">Clear trials</button>
+    </div>
+  </section>
+
+  <section class="card" id="resultsCard" hidden>
+    <h2>3. Results</h2>
+    <div id="chart"></div>
+    <ul class="summary" id="summary"></ul>
+    <p class="winner" id="winner"></p>
+    <p class="tip" id="tip" hidden>Tip: repeat each test at least 3 times so one odd result does not fool you.</p>
+  </section>
+
+  <section class="card">
+    <h2>4. What I learned</h2>
+    <label for="concl">Conclusion</label>
+    <textarea id="concl" placeholder="Was my hypothesis right? What surprised me?"></textarea>
+    <p class="printonly" data-for="concl"></p>
+    <button type="button" class="primary" id="print">Print / save as PDF</button>
+  </section>
+</main>
+<script>
+const KEY = 'science-fair-log-v1';
+const FIELDS = ['title', 'hyp', 'measure', 'unit', 'concl'];
+const COLORS = ['#6ee7b7', '#7cb7ff', '#ffb86b', '#f48fd0', '#c4a7ff', '#ffe066', '#ff8a80', '#5fd4e8'];
+const $ = id => document.getElementById(id);
+
+const blank = () => ({title: '', hyp: '', measure: '', unit: '', concl: '', controls: [], trials: []});
+let state = blank();
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY));
+  if (saved && Array.isArray(saved.trials) && Array.isArray(saved.controls)) state = Object.assign(blank(), saved);
+} catch (e) {}
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const num = n => String(Math.round(n * 100) / 100);
+const withUnit = n => num(n) + (state.unit.trim() ? ' ' + state.unit.trim() : '');
+
+function el(tag, props, ...kids) {
+  const node = document.createElement(tag);
+  Object.assign(node, props);
+  node.append(...kids);
+  return node;
+}
+
+function svg(tag, attrs, text) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) node.setAttribute(k, attrs[k]);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function groups() {
+  const map = new Map();
+  for (const t of state.trials) {
+    if (!map.has(t.group)) map.set(t.group, []);
+    map.get(t.group).push(t.value);
+  }
+  return [...map].map(([name, values], i) => ({
+    name, values, color: COLORS[i % COLORS.length],
+    avg: values.reduce((a, b) => a + b, 0) / values.length,
+    min: Math.min(...values), max: Math.max(...values)
+  }));
+}
+
+function grow(box) {
+  box.style.height = 'auto';
+  if (box.scrollHeight) box.style.height = box.scrollHeight + 2 + 'px';
+}
+
+function renderTags() {
+  $('tags').replaceChildren(...state.controls.map((name, i) => {
+    const x = el('button', {type: 'button', className: 'x', textContent: '×', ariaLabel: 'Remove ' + name});
+    x.onclick = () => { state.controls.splice(i, 1); save(); renderTags(); };
+    return el('span', {className: 'tag'}, name, x);
+  }));
+}
+
+function renderTrials() {
+  const list = groups();
+  const color = new Map(list.map(g => [g.name, g.color]));
+  $('rows').replaceChildren(...state.trials.map((t, i) => {
+    const dot = el('span', {className: 'dot'});
+    dot.style.background = color.get(t.group);
+    const x = el('button', {type: 'button', className: 'x', textContent: '×', ariaLabel: 'Delete trial ' + (i + 1)});
+    x.onclick = () => { state.trials.splice(i, 1); save(); renderTrials(); };
+    return el('tr', {},
+      el('td', {textContent: i + 1}),
+      el('td', {}, dot, t.group),
+      el('td', {textContent: withUnit(t.value)}),
+      el('td', {}, x));
+  }));
+  $('groups').replaceChildren(...list.map(g => el('option', {value: g.name})));
+  $('table').hidden = $('clear').hidden = !state.trials.length;
+  $('empty').hidden = !!state.trials.length;
+  renderResults(list);
+}
+
+function renderResults(list) {
+  $('resultsCard').hidden = !list.length;
+  if (!list.length) return;
+
+  const W = 360, H = 240, TOP = 24, BOTTOM = 40;
+  const lo = Math.min(0, ...list.map(g => g.min));
+  const hi = Math.max(0, ...list.map(g => g.max));
+  const span = hi - lo || 1;
+  const y = v => TOP + (hi - v) / span * (H - TOP - BOTTOM);
+  const slot = W / list.length;
+  const bar = Math.min(64, slot * .6);
+  const chart = svg('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Average result for each group'});
+  const axis = (state.measure.trim() || 'Result') + (state.unit.trim() ? ` (${state.unit.trim()})` : '');
+  chart.append(svg('text', {x: 0, y: 12}, 'Average ' + axis));
+
+  list.forEach((g, i) => {
+    const cx = slot * (i + .5);
+    chart.append(svg('rect', {x: cx - bar / 2, y: Math.min(y(g.avg), y(0)), width: bar,
+      height: Math.abs(y(g.avg) - y(0)), rx: 4, fill: g.color, 'fill-opacity': .45, stroke: g.color}));
+    g.values.forEach((v, j) => {
+      const spread = g.values.length > 1 ? (j / (g.values.length - 1) - .5) * bar * .5 : 0;
+      chart.append(svg('circle', {cx: cx + spread, cy: y(v), r: 4, fill: g.color, stroke: '#0f1220', 'stroke-width': 1.5}));
+    });
+    const room = Math.max(3, Math.floor(slot / 7));
+    const label = g.name.length > room ? g.name.slice(0, room - 1) + '…' : g.name;
+    chart.append(svg('text', {x: cx, y: H - 20, 'text-anchor': 'middle'}, label));
+    chart.append(svg('text', {x: cx, y: H - 4, 'text-anchor': 'middle'}, num(g.avg)));
+  });
+  chart.append(svg('line', {x1: 0, x2: W, y1: y(0), y2: y(0), stroke: '#99a0c2'}));
+  $('chart').replaceChildren(chart);
+
+  $('summary').replaceChildren(...list.map(g => {
+    const dot = el('span', {className: 'dot'});
+    dot.style.background = g.color;
+    const count = g.values.length + (g.values.length === 1 ? ' trial' : ' trials');
+    return el('li', {}, dot, el('b', {textContent: g.name}), `: average ${withUnit(g.avg)}`,
+      el('small', {textContent: `${count}, range ${num(g.min)} to ${withUnit(g.max)}`}));
+  }));
+
+  const best = Math.max(...list.map(g => g.avg));
+  const top = list.filter(g => num(g.avg) === num(best)).map(g => g.name);
+  $('winner').textContent = list.length === 1 ? 'Add a second group to compare.'
+    : top.length > 1 ? `Tie for highest average: ${top.join(' and ')} (${withUnit(best)}).`
+    : `Highest average: ${top[0]} (${withUnit(best)}).`;
+  $('tip').hidden = !list.some(g => g.values.length < 3);
+}
+
+function renderAll() {
+  for (const id of FIELDS) $(id).value = state[id];
+  grow($('hyp'));
+  grow($('concl'));
+  renderTags();
+  renderTrials();
+}
+
+for (const id of FIELDS) {
+  $(id).addEventListener('input', () => {
+    state[id] = $(id).value;
+    save();
+    if (id === 'hyp' || id === 'concl') grow($(id));
+    if (id === 'unit' || id === 'measure') renderTrials();
+  });
+}
+
+$('ctrlIn').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  e.preventDefault();
+  const name = e.target.value.trim();
+  if (name && !state.controls.includes(name)) { state.controls.push(name); save(); renderTags(); }
+  e.target.value = '';
+});
+
+$('trialForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const typed = $('group').value.trim();
+  const value = Number($('val').value);
+  if (!typed || $('val').value === '' || !Number.isFinite(value)) return;
+  // "thick" and "Thick" are the same group.
+  const same = state.trials.find(t => t.group.toLowerCase() === typed.toLowerCase());
+  state.trials.push({group: same ? same.group : typed, value});
+  save();
+  renderTrials();
+  $('val').value = '';
+});
+
+$('example').onclick = () => {
+  const hasWork = state.trials.length || state.controls.length || FIELDS.some(id => state[id].trim());
+  if (hasWork && !confirm('Replace what you have with the example?')) return;
+  const data = {Thick: [38, 41, 40], Thin: [24, 27, 25], 'Store brand': [31, 29, 33]};
+  state = Object.assign(blank(), {
+    title: 'Which paper towel holds the most water?',
+    hyp: 'I think the thick brand will hold the most.',
+    measure: 'Water absorbed',
+    unit: 'ml',
+    controls: ['Sheet size', 'Soak time (30 seconds)', 'Water temperature'],
+    trials: Object.entries(data).flatMap(([group, values]) => values.map(value => ({group, value})))
+  });
+  save();
+  renderAll();
+};
+
+$('clear').onclick = () => {
+  if (!confirm('Delete all trials?')) return;
+  state.trials = [];
+  save();
+  renderTrials();
+};
+
+function fillPrint() {
+  document.querySelectorAll('.printonly').forEach(p => p.textContent = state[p.dataset.for]);
+}
+window.addEventListener('beforeprint', fillPrint);
+$('print').onclick = () => { fillPrint(); window.print(); };
+
+renderAll();
+</script>
+</body>
+</html>
